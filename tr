@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+void main(List<String> args) {
+  runApp(MaterialApp(home: MyWidget()));
+}
+
+class MyWidget extends StatefulWidget {
+  const MyWidget({super.key});
+
+  @override
+  State<MyWidget> createState() => _MyWidgetState();
+}
+
+class _MyWidgetState extends State<MyWidget> {
+  final formKey = GlobalKey<FormState>();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+
+  @override
+  void dispose() {
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Form(
+        key: formKey,
+        child: Column(
+          children: [
+            TextFormField(
+              decoration: InputDecoration(
+                labelText: 'Имя пользователя',
+                hintText: 'Введите имя пользователя',
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Введите имя пользователя';
+                }
+                return null;
+              },
+            ),
+            TextFormField(
+              controller: passwordController,
+              decoration: InputDecoration(
+                labelText: 'Пароль',
+                hintText: 'Введите пароль',
+              ),
+              obscureText: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Введите пароль';
+                }
+                if (value.length < 6) {
+                  return 'Пароль должен содержать минимум 6 символов';
+                }
+                return null;
+              },
+            ),
+            TextFormField(
+              controller: confirmPasswordController,
+              decoration: InputDecoration(
+                labelText: 'Подтверждение пароля',
+                hintText: 'Подтвердите пароль',
+              ),
+              obscureText: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Подтвердите пароль';
+                }
+                if (value != passwordController.text) {
+                  return 'Пароли не совпадают';
+                }
+                return null;
+              },
+            ),
+
+            SizedBox(height: 16),
+
+            Align(
+              alignment: Alignment.bottomRight,
+              child: FilledButton.tonal(
+                onPressed: () {
+                  if (formKey.currentState!.validate()) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Успешная регистрация пользователя')),
+                    );
+                  }
+                },
+                child: Text('Регистрация'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
